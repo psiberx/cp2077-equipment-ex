@@ -1,6 +1,6 @@
 module EquipmentEx
 
-// Extend and pass to OutfitSystem.RegisterPolicy()
+// Extend and pass to OutfitSystem.RegisterPolicy(); one policy at a time, the last registered wins
 public abstract class OutfitPolicy {
     // Same ID allows, another copy of the record swaps, ItemID.None() refuses
     public func ResolveItem(itemID: ItemID, slotID: TweakDBID) -> ItemID = itemID;
