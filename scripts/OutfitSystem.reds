@@ -2,7 +2,7 @@ module EquipmentEx
 
 public class OutfitSystem extends ScriptableSystem {
     private persistent let m_state: ref<OutfitState>;
-    private let m_policies: array<ref<OutfitPolicy>>;
+    private let m_policy: ref<OutfitPolicy>;
     private let m_firstUse: Bool;
     private let m_lastUsedOutfit: CName;
 
@@ -290,7 +290,7 @@ public class OutfitSystem extends ScriptableSystem {
         if ItemID.IsValid(outfitItemID) && this.KeepsOutfitArea(outfitItemID) {
             this.HideOutfitArea(outfitItemID);
         } else {
-            this.m_equipmentData.UnequipItem(this.m_equipmentData.GetEquipAreaIndex(gamedataEquipmentArea.Outfit), 0, false);
+            this.m_equipmentData.UnequipItem(outfitItemID);
         }
 
         for baseSlot in OutfitConfig.BaseSlots() {
@@ -452,59 +452,37 @@ public class OutfitSystem extends ScriptableSystem {
     }
 
     public func RegisterPolicy(policy: ref<OutfitPolicy>) {
-        if IsDefined(policy) && !ArrayContains(this.m_policies, policy) {
-            ArrayPush(this.m_policies, policy);
-        }
+        this.m_policy = policy;
     }
 
     public func UnregisterPolicy(policy: ref<OutfitPolicy>) {
-        ArrayRemove(this.m_policies, policy);
+        if this.m_policy == policy {
+            this.m_policy = null;
+        }
+    }
+
+    public func GetPolicy() -> ref<OutfitPolicy> {
+        return this.m_policy;
     }
 
     private func ResolveItem(itemID: ItemID, slotID: TweakDBID) -> ItemID {
-        for policy in this.m_policies {
-            if !ItemID.IsValid(itemID) {
-                break;
-            }
-            itemID = policy.ResolveItem(itemID, slotID);
-        }
-        return itemID;
+        return IsDefined(this.m_policy) ? this.m_policy.ResolveItem(itemID, slotID) : itemID;
     }
 
     private func CanGiveItem(recordID: TweakDBID) -> Bool {
-        for policy in this.m_policies {
-            if !policy.CanGiveItem(recordID) {
-                return false;
-            }
-        }
-        return true;
+        return !IsDefined(this.m_policy) || this.m_policy.CanGiveItem(recordID);
     }
 
     public func KeepsOutfitArea(itemID: ItemID) -> Bool {
-        for policy in this.m_policies {
-            if policy.KeepsOutfitArea(itemID) {
-                return true;
-            }
-        }
-        return false;
+        return IsDefined(this.m_policy) && this.m_policy.KeepsOutfitArea(itemID);
     }
 
     public func HidesWardrobeButtons() -> Bool {
-        for policy in this.m_policies {
-            if policy.HidesWardrobeButtons() {
-                return true;
-            }
-        }
-        return false;
+        return IsDefined(this.m_policy) && this.m_policy.HidesWardrobeButtons();
     }
 
     public func HidesItemSourceButton() -> Bool {
-        for policy in this.m_policies {
-            if policy.HidesItemSourceButton() {
-                return true;
-            }
-        }
-        return false;
+        return IsDefined(this.m_policy) && this.m_policy.HidesItemSourceButton();
     }
 
     public func HideOutfitArea(itemID: ItemID) {
@@ -699,14 +677,11 @@ public class OutfitSystem extends ScriptableSystem {
             return false;
         }
         
-        let itemID = this.FindItem(recordID);
-
-        if !ItemID.IsValid(itemID) {
-            if !this.CanGiveItem(recordID) {
-                return false;
-            }
-            itemID = this.GiveItem(recordID);
+        if !this.CanGiveItem(recordID) {
+            return false;
         }
+
+        let itemID = this.GiveItem(recordID);
 
         return this.EquipItem(itemID, slotID);
     }
@@ -984,21 +959,6 @@ public class OutfitSystem extends ScriptableSystem {
     public func GetOutfitParts(name: CName) -> array<ref<OutfitPart>> {
 		return this.m_state.GetOutfitParts(name);
 	}
-
-    public func FindItem(recordID: TweakDBID) -> ItemID {
-        let playerItems: array<wref<gameItemData>>;
-
-        if this.m_transactionSystem.GetItemList(this.m_player, playerItems) {
-            for itemData in playerItems {
-                let itemID = itemData.GetID();
-
-                if Equals(ItemID.GetTDBID(itemID), recordID) && !ItemID.HasFlag(itemID, gameEItemIDFlag.Preview) {
-                    return itemID;
-                }
-            }
-        }
-        return ItemID.None();
-    }
 
     public func GiveItem(recordID: TweakDBID) -> ItemID {
         let itemID: ItemID;

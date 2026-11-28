@@ -24,6 +24,14 @@ protected cb func OnInitialize() -> Bool {
 }
 
 @wrapMethod(gameuiInventoryGameController)
+protected cb func OnSetUserData(userData: ref<IScriptable>) -> Bool {
+    // vanilla sets up the wardrobe button here, before OnInitialize
+    this.m_outfitSystem = OutfitSystem.GetInstance(this.GetPlayerControlledObject().GetGame());
+
+    wrappedMethod(userData);
+}
+
+@wrapMethod(gameuiInventoryGameController)
 protected cb func OnUninitialize() -> Bool {
     wrappedMethod();
 
@@ -33,7 +41,7 @@ protected cb func OnUninitialize() -> Bool {
 
 @replaceMethod(gameuiInventoryGameController)
 private final func SetupSetButton() -> Void {
-    if OutfitSystem.GetInstance(this.m_player.GetGame()).HidesWardrobeButtons() {
+    if this.m_outfitSystem.HidesWardrobeButtons() {
         return;
     }
 
