@@ -23,6 +23,7 @@ public class OutfitSystem extends ScriptableSystem {
     private let m_equipmentBlackboard: wref<IBlackboard>;
 
     private func OnAttach() {
+        this.InitializePolicy();
         this.InitializeState();
         this.InitializeSlotsInfo();
         this.InitializeBlackboards();
@@ -203,7 +204,7 @@ public class OutfitSystem extends ScriptableSystem {
     private func AttachAllVisualsToSlots(opt refresh: Bool) {
         for part in this.m_state.GetParts() {
             if this.IsOutfitSlot(part.GetSlotID()) && this.IsEquippable(part.GetItemID()) {
-                let itemID = this.ResolveItem(part.GetItemID(), part.GetSlotID());
+                let itemID = this.m_policy.ResolveItem(part.GetItemID(), part.GetSlotID());
 
                 if !ItemID.IsValid(itemID) {
                     this.RemoveItemFromState(part.GetItemID());
@@ -287,7 +288,7 @@ public class OutfitSystem extends ScriptableSystem {
 
         let outfitItemID = this.m_equipmentData.GetActiveItem(gamedataEquipmentArea.Outfit);
 
-        if ItemID.IsValid(outfitItemID) && this.KeepsOutfitArea(outfitItemID) {
+        if ItemID.IsValid(outfitItemID) && this.m_policy.KeepsOutfitArea(outfitItemID) {
             this.HideOutfitArea(outfitItemID);
         } else {
             this.m_equipmentData.UnequipItem(outfitItemID);
@@ -309,7 +310,7 @@ public class OutfitSystem extends ScriptableSystem {
 
         let outfitItemID = this.m_equipmentData.GetActiveItem(gamedataEquipmentArea.Outfit);
 
-        if ItemID.IsValid(outfitItemID) && this.KeepsOutfitArea(outfitItemID) {
+        if ItemID.IsValid(outfitItemID) && this.m_policy.KeepsOutfitArea(outfitItemID) {
             this.m_transactionSystem.ResetItemAppearance(this.m_player, outfitItemID);
         }
 
@@ -451,38 +452,27 @@ public class OutfitSystem extends ScriptableSystem {
         return false;
     }
 
+    // a mod may register before this system attaches
+    private func InitializePolicy() {
+        if !IsDefined(this.m_policy) {
+            this.m_policy = new OutfitPolicy();
+        }
+    }
+
     public func RegisterPolicy(policy: ref<OutfitPolicy>) {
-        this.m_policy = policy;
+        if IsDefined(policy) {
+            this.m_policy = policy;
+        }
     }
 
     public func UnregisterPolicy(policy: ref<OutfitPolicy>) {
         if this.m_policy == policy {
-            this.m_policy = null;
+            this.m_policy = new OutfitPolicy();
         }
     }
 
     public func GetPolicy() -> ref<OutfitPolicy> {
         return this.m_policy;
-    }
-
-    private func ResolveItem(itemID: ItemID, slotID: TweakDBID) -> ItemID {
-        return IsDefined(this.m_policy) ? this.m_policy.ResolveItem(itemID, slotID) : itemID;
-    }
-
-    private func CanGiveItem(recordID: TweakDBID) -> Bool {
-        return !IsDefined(this.m_policy) || this.m_policy.CanGiveItem(recordID);
-    }
-
-    public func KeepsOutfitArea(itemID: ItemID) -> Bool {
-        return IsDefined(this.m_policy) && this.m_policy.KeepsOutfitArea(itemID);
-    }
-
-    public func HidesWardrobeButtons() -> Bool {
-        return IsDefined(this.m_policy) && this.m_policy.HidesWardrobeButtons();
-    }
-
-    public func HidesItemSourceButton() -> Bool {
-        return IsDefined(this.m_policy) && this.m_policy.HidesItemSourceButton();
     }
 
     public func HideOutfitArea(itemID: ItemID) {
@@ -677,7 +667,7 @@ public class OutfitSystem extends ScriptableSystem {
             return false;
         }
         
-        if !this.CanGiveItem(recordID) {
+        if !this.m_policy.CanGiveItem(recordID) {
             return false;
         }
 
@@ -702,7 +692,7 @@ public class OutfitSystem extends ScriptableSystem {
             slotID = this.GetItemSlot(itemID);
         }
 
-        itemID = this.ResolveItem(itemID, slotID);
+        itemID = this.m_policy.ResolveItem(itemID, slotID);
 
         if !ItemID.IsValid(itemID) {
             return false;
@@ -1142,7 +1132,7 @@ public class PlayerSlotsCallback extends AttachmentSlotsScriptCallback {
     public func OnItemEquipped(slotID: TweakDBID, itemID: ItemID) -> Void {
         if this.m_system.IsActive() && ItemID.IsValid(itemID) {
             if Equals(slotID, t"AttachmentSlots.Outfit") {
-                if this.m_system.KeepsOutfitArea(itemID) {
+                if this.m_system.GetPolicy().KeepsOutfitArea(itemID) {
                     this.m_system.HideOutfitArea(itemID);
                 } else {
                     this.m_system.Deactivate();

@@ -1,4 +1,4 @@
-import EquipmentEx.{CompatibilityManager, OutfitSystem, WardrobeCache, ArchivePopup, RequirementsPopup}
+import EquipmentEx.{CompatibilityManager, OutfitSystem, OutfitPolicy, WardrobeCache, ArchivePopup, RequirementsPopup}
 
 @addField(gameuiInventoryGameController)
 private let m_outfitSystem: wref<OutfitSystem>;
@@ -16,17 +16,9 @@ private let m_wardrobePopup: ref<inkGameNotificationToken>;
 private let m_wardrobeReady: Bool;
 
 @wrapMethod(gameuiInventoryGameController)
-protected cb func OnInitialize() -> Bool {
-    wrappedMethod();
-
+protected cb func OnSetUserData(userData: ref<IScriptable>) -> Bool {
     this.m_outfitSystem = OutfitSystem.GetInstance(this.GetPlayerControlledObject().GetGame());
     this.m_wardrobeCache = WardrobeCache.GetInstance(this.GetPlayerControlledObject().GetGame());
-}
-
-@wrapMethod(gameuiInventoryGameController)
-protected cb func OnSetUserData(userData: ref<IScriptable>) -> Bool {
-    // vanilla sets up the wardrobe button here, before OnInitialize
-    this.m_outfitSystem = OutfitSystem.GetInstance(this.GetPlayerControlledObject().GetGame());
 
     wrappedMethod(userData);
 }
@@ -41,7 +33,7 @@ protected cb func OnUninitialize() -> Bool {
 
 @replaceMethod(gameuiInventoryGameController)
 private final func SetupSetButton() -> Void {
-    if this.m_outfitSystem.HidesWardrobeButtons() {
+    if this.m_outfitSystem.GetPolicy().HidesWardrobeButtons() {
         return;
     }
 

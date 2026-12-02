@@ -1,4 +1,4 @@
-import EquipmentEx.OutfitSystem
+import EquipmentEx.{OutfitSystem, OutfitPolicy}
 
 @addField(InventoryItemModeLogicController)
 private let m_outfitSystem: wref<OutfitSystem>;
@@ -15,7 +15,7 @@ public final func SetupData(buttonHints: wref<ButtonHints>, tooltipsManager: wre
 
 @replaceMethod(InventoryItemModeLogicController)
 private final func UpdateOutfitWardrobe(active: Bool, activeSetOverride: Int32) {
-    if this.m_outfitSystem.HidesWardrobeButtons() {
+    if this.m_outfitSystem.GetPolicy().HidesWardrobeButtons() {
         active = false;
     }
 
