@@ -218,7 +218,7 @@ public class WardrobeScreenController extends inkPuppetPreviewGameController {
         buttonPanel.SetChildMargin(inkMargin(8.0, 0.0, 0.0, 0.0));
         buttonPanel.Reparent(headerWrapper);
 
-        if !this.m_outfitSystem.HidesItemSourceButton() {
+        if !this.m_outfitSystem.GetPolicy().HidesItemSourceButton() {
             let modeBtn = SettingsButton.Create();
             modeBtn.Reparent(buttonPanel, this);
             modeBtn.GetRootWidget().SetMargin(inkMargin(0, 0, 10, 0));
