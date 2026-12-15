@@ -16,4 +16,10 @@ public class OutfitPolicy {
 
     // True hides the item source button in the wardrobe
     public func HidesItemSourceButton() -> Bool = false;
+
+    // False hides the item from the wardrobe grid, call WardrobeScreenController.RefreshItemVisibility() when it changes
+    public func ShowsWardrobeItem(itemID: ItemID) -> Bool = true;
+
+    // Called once per wardrobe screen, lets a mod add its own controls to the grid header
+    public func ExtendWardrobeHeader(screen: wref<WardrobeScreenController>, header: wref<inkCompoundWidget>) {}
 }
