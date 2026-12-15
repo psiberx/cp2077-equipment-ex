@@ -364,7 +364,13 @@ public class WardrobeScreenController extends inkPuppetPreviewGameController {
         this.RefreshInventoryGrid();
     }
 
+    // Every item in the grid, filtered or not; empty until the grid is populated
     public func GetInventoryItemIDs() -> array<ItemID> {
+        if !this.m_inventoryGridInitialized {
+            let itemIDs: array<ItemID>;
+            return itemIDs;
+        }
+
         return this.m_inventoryGridDataView.GetItemIDs();
     }
 

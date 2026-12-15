@@ -160,6 +160,7 @@ class InventoryGridDataView extends BackpackDataView {
                 if uiItem.IsVisible && hasQuery {
                     uiItem.IsVisible = StrContains(this.GetSearchName(uiItem), this.m_searchQuery);
                 }
+
                 if uiItem.IsVisible {
                     uiItem.IsVisible = this.m_outfitSystem.GetPolicy().ShowsWardrobeItem(uiItem.Item.GetID());
                 }
