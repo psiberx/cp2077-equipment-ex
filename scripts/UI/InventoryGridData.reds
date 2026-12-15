@@ -52,11 +52,26 @@ class InventoryGridDataView extends BackpackDataView {
     private let m_filter: Bool;
     private let m_searchQuery: String;
     private let m_viewManager: wref<ViewManager>;
+    private let m_outfitSystem: wref<OutfitSystem>;
     private let m_slots: array<ref<InventoryGridSlotData>>;
     private let m_items: array<ref<InventoryGridItemData>>;
 
     public func SetViewManager(viewManager: wref<ViewManager>) {
         this.m_viewManager = viewManager;
+    }
+
+    public func SetOutfitSystem(outfitSystem: wref<OutfitSystem>) {
+        this.m_outfitSystem = outfitSystem;
+    }
+
+    public func GetItemIDs() -> array<ItemID> {
+        let itemIDs: array<ItemID>;
+
+        for uiItem in this.m_items {
+            ArrayPush(itemIDs, uiItem.Item.GetID());
+        }
+
+        return itemIDs;
     }
 
     public func SetCollapsed(state: Bool) {
@@ -145,6 +160,9 @@ class InventoryGridDataView extends BackpackDataView {
                 if uiItem.IsVisible && hasQuery {
                     uiItem.IsVisible = StrContains(this.GetSearchName(uiItem), this.m_searchQuery);
                 }
+                if uiItem.IsVisible {
+                    uiItem.IsVisible = this.m_outfitSystem.GetPolicy().ShowsWardrobeItem(uiItem.Item.GetID());
+                }
 
                 if uiItem.IsVisible {
                     uiSlot.VisibleItems += 1;
@@ -177,6 +195,10 @@ class InventoryGridDataView extends BackpackDataView {
         }
 
         if NotEquals(this.m_searchQuery, "") && !StrContains(this.GetSearchName(uiItem), this.m_searchQuery) {
+            return false;
+        }
+
+        if !this.m_outfitSystem.GetPolicy().ShowsWardrobeItem(uiItem.Item.GetID()) {
             return false;
         }
 

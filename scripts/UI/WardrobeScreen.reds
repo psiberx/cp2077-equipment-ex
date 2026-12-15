@@ -231,6 +231,8 @@ public class WardrobeScreenController extends inkPuppetPreviewGameController {
         let collapseBtn = CollapseButton.Create();
         collapseBtn.SetCollapse(true);
         collapseBtn.Reparent(buttonPanel, this);
+
+        this.m_outfitSystem.GetPolicy().ExtendWardrobeHeader(this, headerWrapper);
     }
 
     protected func InitializeInventoryGrid() {
@@ -238,6 +240,7 @@ public class WardrobeScreenController extends inkPuppetPreviewGameController {
         
         this.m_inventoryGridDataView = new InventoryGridDataView();
         this.m_inventoryGridDataView.SetViewManager(this.m_viewManager);
+        this.m_inventoryGridDataView.SetOutfitSystem(this.m_outfitSystem);
         this.m_inventoryGridDataView.BindUIScriptableSystem(this.m_uiScriptableSystem);
         this.m_inventoryGridDataView.SetFilterType(ItemFilterCategory.AllItems);
         this.m_inventoryGridDataView.SetSortMode(ItemSortMode.Default);
@@ -354,6 +357,15 @@ public class WardrobeScreenController extends inkPuppetPreviewGameController {
         }
 
         this.m_inventoryScrollController.UpdateScrollPositionFromScrollArea();
+    }
+
+    public func RefreshItemVisibility() {
+        this.UpdateScrollPosition(true);
+        this.RefreshInventoryGrid();
+    }
+
+    public func GetInventoryItemIDs() -> array<ItemID> {
+        return this.m_inventoryGridDataView.GetItemIDs();
     }
 
     protected func RefreshInventoryGridItem(itemID: ItemID) {
